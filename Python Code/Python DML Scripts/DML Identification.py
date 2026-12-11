@@ -1,14 +1,14 @@
 # DML Identification.py 
 # THIS IS THE AVERAGE TREATMENT EFFECT (ATE) ESTIMATION SCRIPT
 # =============================================================================
-# Core DML estimation script. Runs the partial linear regression model for each
-# outcome variable using nuisance function predictions calculated independently 
-# we do this so we can have unique learner ensembles for treatment and outcome to
-# maximize predictive performance
-# additionally, externalizing the nuisance estimation allows us to parallelize at the 
+# This is the core DML estimation script. Runs the partial linear regression model for each
+# outcome variable using nuisance function predictions calculated seperately. 
+# We do this so we can have unique learner ensembles for treatment and outcome to
+# maximize predictive performance.
+# Additionally, externalizing the nuisance estimation allows us to parallelize at the 
 # rep level and cache predictions to speed up high rep run and reruns sensitivity analyses.
 #
-# HOW TO USE:
+# HOW TO USE: See README Appendix for details. In short: 
 #   1. Set "outcome_vars" to the variables you want to estimate.
 #   2. Set k_fold_vector, N_REP, N_WORKERS to match the desired specification and hardware limitations.
 #      Paper results use K=5, N_REP=30. Start with N_REP=5 to test timing.
@@ -17,22 +17,20 @@
 #      or True to force re-fitting from scratch.
 #   4. Choose if you would like heterogenous treatment effect (HTE=True) 
 #      or if you would like quartile analysis HTE_GATE=True
+
 # For extension tests, set d_col to "ext_any_either" or "ext_any_pp" below.
-# Set K=5 and N_REP below; use re_estimate_nuisance=True to replace the test cache.
-#Planned extension setting (not active in this script yet):
-#For extension checks, disable internal CV in the treatment stack only.
-#Fit the base learners and combining model within each outer training fold.
-#Keep the base learner settings and outer household cross-fitting unchanged.
-#TODO: Revise these comments and the robustness subsection before finalizing.
-#
-# PIPELINE STAGES:
-#   Stage 1 — Generate master household-level folds (shared across all outcomes)
-#   Stage 2 — Estimate loan propensity on full base sample (once, cached)
-#   Stage 3 — For each outcome:
+# Set K=5 and N_REP=30 below; use re_estimate_nuisance=True to replace the test cache.
+# For extension checks, disable internal CV in the treatment stack only (there is a footnote in the mansucript discussing this).
+# Make sure to reverse this change before running any other models!!
+
+# GENERAL OVERVIEW OF THE SCRIPT:
+#   Stage 1: Generate master household-level folds (shared across all outcomes)
+#   Stage 2: Estimate loan propensity on full base sample
+#   Stage 3: For each outcome:
 #               a. Subset, clean, impute, build CREs
-#               b. Estimate outcome learner (cached per outcome)
+#               b. Estimate outcome learner
 #               c. Match loan predictions to outcome subsample
-#               d. Run DML PLR with both nuisances (plugged in from prior calculations)
+#               d. Run DML PLR with both nuisances (uses DoubleML canned function)
 #               e. Print estimates and learner diagnostics
 
 #thread limits must come before any numpy/sklearn imports to prevent CPU oversubscription
@@ -67,6 +65,11 @@ from fold_generator import fold_generator
 from helper_functions import translate_folds, align_to_subsample
 from nuisance_function_residual_est import estimate_loan_nuisance, estimate_outcome_nuisance
 from learners import make_ml_m_loan_clf
+
+#NOTE: using the wrong sklearn version can make minor differences in ML output
+import sklearn
+if sklearn.__version__ != "1.8.0":
+    raise ImportError(f"Scikit-learn version 1.8.0 is REQUIRED, but found {sklearn.__version__}. Using the wrong sklearn version can make minor differences in ML output.")
 
 # ============================================================
 # TIPPING POINT SETTING --- IMPORTANT!!!
