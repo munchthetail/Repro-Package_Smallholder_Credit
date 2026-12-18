@@ -16,6 +16,10 @@ def _compute_one_rep(r, base_estimator, Xv, yv, rep_folds, proba):
     out_rep = np.full(n_obs, np.nan, dtype=float)
     for tr_idx, te_idx in rep_folds: #gets the training and testing indexes for model fitting
         est = clone(base_estimator)  #need a fresh clone learner copy per fold to store output without overlap
+        #extension runs: with cv="prefit" set for the stack in learners.py, its base learners are fitted here first (no internal cv)
+        if proba and getattr(est[-1], "cv", None) == "prefit":
+            X_tr = est[:-1].fit_transform(Xv[tr_idx])
+            est[-1].estimators = [(name, clone(m).fit(X_tr, yv[tr_idx])) for name, m in est[-1].estimators]
         est.fit(Xv[tr_idx], yv[tr_idx]) 
         #the next step is out of sample (out of fold i.e. oof) predictions
         #this is important as it specifies that we are generating probabilities of treatment when proba==TRUE (for loans)

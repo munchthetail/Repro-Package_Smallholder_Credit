@@ -10,9 +10,9 @@
 			//land expensitures
 				use "${root}/Source Data/Nigeria GHS Wave 5/Raw DTA files/sect11b1_plantingw5.dta", clear
 				
-				keep hhid plotid s11b1q3 s11b1q5 s11b1q11 s11b1q20 s11b1q21 s11b1q22 s11b1q23 s11b1q30 s11b1q21_os s11b1q23_os
-				rename (s11b1q3 s11b1q5 s11b1q11 s11b1q20 s11b1q21 s11b1q22 s11b1q23 s11b1q30 s11b1q21_os s11b1q23_os) /// 
-					(land_purchase_dt land_purchase_cost land_legal_titling_expense land_rent rent_period payment_in_kind_eqivalent_rent PIKE_period share_crop_value_in_kind_expense rent_period_other PIKE_period_other)
+				keep hhid plotid s11b1q3 s11b1q5 s11b1q11 s11b1q20 s11b1q21 s11b1q22 s11b1q23 s11b1q30
+				rename (s11b1q3 s11b1q5 s11b1q11 s11b1q20 s11b1q21 s11b1q22 s11b1q23 s11b1q30) /// 
+					(land_purchase_dt land_purchase_cost land_legal_titling_expense land_rent rent_period payment_in_kind_eqivalent_rent PIKE_period share_crop_value_in_kind_expense)
 				
 				//dating land purchase
 				replace land_purchase_dt = . if land_purchase_dt==9999 //unknown reponse
@@ -29,30 +29,8 @@
 					replace days_sum2 = 365 if rent_period == 1
 					replace days_sum2 = 365/2 if inlist(rent_period,2,3,4)
 					
-					//edge cases found in the LSMS dataset
-					replace days_sum2 = 365*1.6 if rent_period_other == "1 .6"
-					replace days_sum2 = 365*10 if rent_period_other == "10 YEARS"
-					replace days_sum2 = 365*15 if rent_period_other == "15"
-					replace days_sum2 = 365*2 if rent_period_other == "2 YEARS"
-					replace days_sum2 = 365*2 if rent_period_other == "2 YEARS."
-					replace days_sum2 = 365*2 if rent_period_other == "2YEARS."
-					replace days_sum2 = 365*2 if rent_period_other == "2YEARS."
-					replace days_sum2 = 365*2 if rent_period_other == "TWO YEARS"
-					replace days_sum2 = 365*2 if rent_period_other == "EVERY TWO YEARS"
-					replace days_sum2 = 365/2*3 if rent_period_other == "3 RAINY SEASONS"
-					replace days_sum2 = 365*3 if rent_period_other == "3 YEARS"
-					replace days_sum2 = 365*3 if rent_period_other == "3 YEARS."
-					replace days_sum2 = 365*3 if rent_period_other == "FOR 3 YEARS"
-					replace days_sum2 = 365*3 if rent_period_other == "THREE YEARS"
-					replace days_sum2 = 365*4 if rent_period_other == "4 YEARS"
-					replace days_sum2 = 365*4 if rent_period_other == "4 YEARS PERIOD"
-					replace days_sum2 = 365*4 if rent_period_other == "4YEARS"
-					replace days_sum2 = 365*4 if rent_period_other == "FOUR YEARS"
-					replace days_sum2 = 365*5 if rent_period_other == "5"
-					replace days_sum2 = 365*5 if rent_period_other == "5 YEARS"
-					replace days_sum2 = 365*5 if rent_period_other == "FIVE FARMING SEASONS"
-					replace days_sum2 = 365*6 if rent_period_other == "6 YEARS"
-					replace days_sum2 = 365 if rent_period_other == "FOR THE PLANTING AND HARVEST PERIOD."
+					//NOTE: the "other, specify" text for the rent period (s11b1q21_os) is no longer in the public GHS-Panel release,
+					//so a rent with an "other" period cannot be annualized and enters at its stated value
 					
 					//method for annualizing rental expenses based on the implied rental period
 					gen year_converter = .
@@ -105,10 +83,10 @@
 		//agricultural survey
 			//land expensitures
 				use "${root}/Source Data/Nigeria GHS Wave 4/Raw DTA files/sect11b1_plantingw4.dta", clear
-				keep hhid plotid s11b1q3 s11b1q5 s11b1q8a s11b1q13 s11b1q13a s11b1q14 s11b1q14a  s11b1q14b1 s11b1q13a_os // s11b1q23_os Other category for PIKE doesn't seems to be in data set resulting in 2 observations dropped
+				keep hhid plotid s11b1q3 s11b1q5 s11b1q8a s11b1q13 s11b1q13a s11b1q14 s11b1q14a  s11b1q14b1 // s11b1q23_os Other category for PIKE doesn't seems to be in data set resulting in 2 observations dropped
 				drop if s11b1q14a==5
-				rename (s11b1q3 s11b1q5 s11b1q8a s11b1q13 s11b1q13a s11b1q14 s11b1q14a  s11b1q14b1 s11b1q13a_os) /// 
-					(land_purchase_dt land_purchase_cost land_legal_titling_expense land_rent rent_period payment_in_kind_eqivalent_rent PIKE_period share_crop_value_in_kind_expense rent_period_other)
+				rename (s11b1q3 s11b1q5 s11b1q8a s11b1q13 s11b1q13a s11b1q14 s11b1q14a  s11b1q14b1) /// 
+					(land_purchase_dt land_purchase_cost land_legal_titling_expense land_rent rent_period payment_in_kind_eqivalent_rent PIKE_period share_crop_value_in_kind_expense)
 				
 				//dating land purchase
 				replace land_purchase_dt = . if land_purchase_dt==9999 //IDK reponse
@@ -125,30 +103,8 @@
 					replace days_sum2 = 365 if rent_period == 1
 					replace days_sum2 = 365/2 if inlist(rent_period,2,3,4)
 					
-					//edge cases found in the LSMS dataset
-					replace days_sum2 = 365*1.6 if rent_period_other == "1 .6"
-					replace days_sum2 = 365*10 if rent_period_other == "10 YEARS"
-					replace days_sum2 = 365*15 if rent_period_other == "15"
-					replace days_sum2 = 365*2 if rent_period_other == "2 YEARS"
-					replace days_sum2 = 365*2 if rent_period_other == "2 YEARS."
-					replace days_sum2 = 365*2 if rent_period_other == "2YEARS."
-					replace days_sum2 = 365*2 if rent_period_other == "2YEARS."
-					replace days_sum2 = 365*2 if rent_period_other == "TWO YEARS"
-					replace days_sum2 = 365*2 if rent_period_other == "EVERY TWO YEARS"
-					replace days_sum2 = 365/2*3 if rent_period_other == "3 RAINY SEASONS"
-					replace days_sum2 = 365*3 if rent_period_other == "3 YEARS"
-					replace days_sum2 = 365*3 if rent_period_other == "3 YEARS."
-					replace days_sum2 = 365*3 if rent_period_other == "FOR 3 YEARS"
-					replace days_sum2 = 365*3 if rent_period_other == "THREE YEARS"
-					replace days_sum2 = 365*4 if rent_period_other == "4 YEARS"
-					replace days_sum2 = 365*4 if rent_period_other == "4 YEARS PERIOD"
-					replace days_sum2 = 365*4 if rent_period_other == "4YEARS"
-					replace days_sum2 = 365*4 if rent_period_other == "FOUR YEARS"
-					replace days_sum2 = 365*5 if rent_period_other == "5"
-					replace days_sum2 = 365*5 if rent_period_other == "5 YEARS"
-					replace days_sum2 = 365*5 if rent_period_other == "FIVE FARMING SEASONS"
-					replace days_sum2 = 365*6 if rent_period_other == "6 YEARS"
-					replace days_sum2 = 365 if rent_period_other == "FOR THE PLANTING AND HARVEST PERIOD."
+					//NOTE: the "other, specify" text for the rent period (s11b1q13a_os) is no longer in the public GHS-Panel release,
+					//so a rent with an "other" period cannot be annualized and enters at its stated value
 					
 					//method for annualizing rental expenses based on the implied rental period
 					gen year_converter = .
